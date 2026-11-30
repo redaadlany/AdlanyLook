@@ -57,6 +57,7 @@ namespace AdlanysLook
             start.Click += delegate { Settings.StartWithWindows = !start.Checked; start.Checked = Settings.StartWithWindows; };
             menu.Items.Add(start);
             menu.Items.Add("How to use", null, delegate { Help(); });
+            menu.Items.Add("Check for updates (version " + Updater.LocalVersion + ")", null, delegate { Updater.CheckNow(Say); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Quit Adlany's Look", null, delegate { Quit(); });
 
@@ -72,11 +73,21 @@ namespace AdlanysLook
             follow.Tick += delegate { Follow(); };
             follow.Start();
 
+            string updated = Updater.JustUpdated();
+            if (updated != null) icon.ShowBalloonTip(5000, "Adlany's Look", updated, ToolTipIcon.Info);
+            Updater.StartAuto(Say);
+
             if (!Settings.FirstRunDone)
             {
                 Settings.FirstRunDone = true; Settings.StartWithWindows = true;
                 icon.ShowBalloonTip(6000, "Adlany's Look is on", "Select a file in File Explorer and press Space to see what's inside. Space again (or Esc) closes it.", ToolTipIcon.Info);
             }
+        }
+
+        // messages from the updater (it works in the background)
+        void Say(string text)
+        {
+            try { ui.BeginInvoke(new Action(delegate { icon.ShowBalloonTip(5000, "Adlany's Look", text, ToolTipIcon.Info); })); } catch { }
         }
 
         IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)

@@ -37,7 +37,15 @@ THUMBNAILS IN FILE EXPLORER (new)
     "Always show icons, never thumbnails".
   • Space, the preview window and L (layers) work exactly as before.
 
-APP BADGES ON THUMBNAILS (new)
+AUTOMATIC UPDATES (new)
+  Adlany's Look checks GitHub (redaadlany/AdlanyLook) 1 minute after it
+  starts and then every 6 hours. When there is a new version it downloads
+  it and installs it by itself, then says "Adlany's Look is up to date".
+  • Right-click the "A" near the clock > "Check for updates" to check now.
+  • To publish an update: change the files on GitHub and raise the number
+    in VERSION.txt (2 -> 3 -> 4...). Every PC gets it within 6 hours.
+
+APP BADGES ON THUMBNAILS
   Every thumbnail shows the icon of the app that opens it in its corner,
   like the "Ai" on Illustrator files: Ps on PSD, Ai on AI/EPS, Id on INDD,
   Acrobat on PDF, and the app you chose for JPG, PNG, MP4, MP3, Word...

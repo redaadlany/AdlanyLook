@@ -2,6 +2,8 @@
 setlocal
 title Adlany's Look - install
 cd /d "%~dp0"
+set "SILENT=0"
+if /i "%~1"=="/silent" set "SILENT=1"
 echo.
 echo   Adlany's Look - building and installing...
 echo.
@@ -10,7 +12,7 @@ set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "%FW%\csc.exe" set "FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319"
 if not exist "%FW%\csc.exe" (
   echo   .NET Framework 4 was not found on this PC.
-  pause
+  if "%SILENT%"=="0" pause
   exit /b 1
 )
 set "WM=%WINDIR%\System32\WinMetadata"
@@ -18,7 +20,7 @@ set "OUT=%LOCALAPPDATA%\Programs\AdlanysLook"
 if not exist "%OUT%" mkdir "%OUT%"
 
 taskkill /im AdlanysLook.exe /f >nul 2>&1
-timeout /t 1 /nobreak >nul
+ping -n 2 127.0.0.1 >nul
 
 set "REFS=/r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:Microsoft.CSharp.dll /r:System.Xaml.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll""
 set "OPTS=/nologo /target:winexe /optimize+ /codepage:65001 /win32icon:src\icon.ico /out:"%OUT%\AdlanysLook.exe""
@@ -34,16 +36,22 @@ if errorlevel 1 (
   if errorlevel 1 (
     echo.
     echo   Build failed. Send the file build-log.txt to Claude.
+    if "%SILENT%"=="1" (
+      start "" "%OUT%\AdlanysLook.exe"
+      exit /b 1
+    )
     start "" notepad "%~dp0build-log.txt"
     pause
     exit /b 1
   )
 )
 
+copy /y "%~dp0VERSION.txt" "%OUT%\VERSION.txt" >nul
+
 echo   Step 2/3: thumbnails in File Explorer (AI, PSD, PDF, INDD, EPS, SVG, TGA)...
 set "THUMBS=0"
 taskkill /im dllhost.exe /f >nul 2>&1
-timeout /t 1 /nobreak >nul
+ping -n 2 127.0.0.1 >nul
 set "TOPTS=/nologo /target:library /optimize+ /codepage:65001 /out:"%OUT%\AdlanysThumbs.dll""
 set "TREFS=/r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Xml.dll"
 echo. >> "%~dp0build-log.txt"
@@ -83,12 +91,13 @@ echo   App badges on thumbnails (Ps, Ai, Id, Photos, VLC...)...
 copy /y "%~dp0badges.ps1" "%OUT%\badges.ps1" >nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%OUT%\badges.ps1"
 
+if "%SILENT%"=="1" goto :start
 echo   Refreshing File Explorer (the taskbar blinks for a second)...
 taskkill /im explorer.exe /f >nul 2>&1
-timeout /t 1 /nobreak >nul
+ping -n 2 127.0.0.1 >nul
 del /f /q /a "%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db" >nul 2>&1
 start "" explorer.exe
-timeout /t 2 /nobreak >nul
+ping -n 3 127.0.0.1 >nul
 
 :start
 echo   Step 3/3: starting...
@@ -102,4 +111,4 @@ if "%THUMBS%"=="1" echo   (View ^> Large icons). Big folders can take a few seco
 echo   Each thumbnail shows the icon of its app in the corner (Ps, Ai, Id...).
 echo   Changed the app that opens a type of file? Double-click BADGES.bat.
 echo.
-pause
+if "%SILENT%"=="0" pause

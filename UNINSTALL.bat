@@ -10,7 +10,7 @@ taskkill /im dllhost.exe /f >nul 2>&1
 taskkill /im explorer.exe /f >nul 2>&1
 del /f /q /a "%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db" >nul 2>&1
 start "" explorer.exe
-timeout /t 2 /nobreak >nul
+ping -n 3 127.0.0.1 >nul
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v AdlanysLook /f >nul 2>&1
 reg delete "HKCU\Software\AdlanysLook" /f >nul 2>&1
 reg delete "HKCU\Software\Classes\*\shell\AdlanysLook" /f >nul 2>&1

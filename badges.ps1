@@ -20,6 +20,12 @@ $exts = @(
   '.docx','.doc','.xlsx','.xls','.pptx','.ppt'
 )
 
+# these get their badge drawn by Adlany's Look itself (Windows' own badge is turned off for them,
+# so there are never two badges). The rest get the badge from Windows.
+$drawn = @('.psd','.psb','.ai','.eps','.indd','.pdf','.svg','.svgz','.tga',
+  '.jpg','.jpeg','.jfif','.jpe','.png','.gif','.bmp','.dib','.tif','.tiff')
+$exts = $drawn + ($exts | Where-Object { $drawn -notcontains $_ })
+
 $cu = [Microsoft.Win32.Registry]::CurrentUser
 $lm = [Microsoft.Win32.Registry]::LocalMachine
 $cr = [Microsoft.Win32.Registry]::ClassesRoot
@@ -90,8 +96,11 @@ foreach ($ext in $exts) {
   $p = Get-ProgId $ext
   if (-not $p -or $done.ContainsKey($p)) { continue }
   $done[$p] = 1
-  $icon = Get-Icon $p
-  if (-not $icon) { continue }
+  if ($drawn -contains $ext) { $icon = '' }
+  else {
+    $icon = Get-Icon $p
+    if (-not $icon) { continue }
+  }
 
   $path = "Software\Classes\$p"
   $k = $cu.OpenSubKey($path, $true)

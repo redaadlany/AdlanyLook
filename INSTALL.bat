@@ -85,9 +85,14 @@ for %%s in ("" "\1.0.0.0") do (
 for %%e in (.ai .psd .psb .pdf .indd .eps .svg .svgz .tga) do (
   reg add "HKCU\Software\Classes\SystemFileAssociations\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /ve /d "%CLSID%" /f >nul
 )
+rem photos: Adlany's Look makes these thumbnails too, so it can draw the app badge on them
+for %%e in (.jpg .jpeg .jfif .jpe .png .gif .bmp .dib .tif .tiff) do (
+  reg add "HKCU\Software\Classes\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /ve /d "%CLSID%" /f >nul
+  reg add "HKCU\Software\Classes\SystemFileAssociations\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /ve /d "%CLSID%" /f >nul
+)
 
 :badges
-echo   App badges on thumbnails (Ps, Ai, Id, Photos, VLC...)...
+echo   App badges on thumbnails (Ps, Ai, Id, Photos...)...
 copy /y "%~dp0badges.ps1" "%OUT%\badges.ps1" >nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%OUT%\badges.ps1"
 

@@ -59,7 +59,13 @@ namespace AdlanysThumbs
                     pic = Makers.Make(s, name, size);
                     if (pic != null)
                     {
-                        using (var fit = Fit(pic, size)) phbmp = ToHBitmap(fit);
+                        using (var fit = Fit(pic, size))
+                        {
+                            string ext = "";
+                            try { ext = Path.GetExtension(name).ToLowerInvariant(); } catch { }
+                            try { Badge.Draw(fit, ext); } catch { }
+                            phbmp = ToHBitmap(fit);
+                        }
                     }
                 }
             }

@@ -28,6 +28,13 @@ namespace AdlanysThumbs
             // Photoshop
             if (start.StartsWith("8BPS")) return Psd(s, size);
 
+            // photos and pictures: JPG / JFIF, PNG, GIF, BMP, TIFF
+            bool jpg = n >= 3 && head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF;
+            bool png = n >= 4 && head[0] == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47;
+            bool tif = n >= 4 && ((head[0] == 0x49 && head[1] == 0x49 && head[2] == 0x2A && head[3] == 0) || (head[0] == 0x4D && head[1] == 0x4D && head[2] == 0 && head[3] == 0x2A));
+            if (jpg || png || tif || start.StartsWith("GIF8") || (start.StartsWith("BM") && (ext == ".bmp" || ext == ".dib")))
+                return Photo(s, size);
+
             // PDF, and Illustrator saved with "Create PDF Compatible File"
             if (start.StartsWith("%PDF"))
             {
@@ -99,6 +106,48 @@ namespace AdlanysThumbs
             {
                 var b = new Bitmap(im.Width, im.Height, PixelFormat.Format32bppArgb);
                 using (var g = Graphics.FromImage(b)) g.DrawImage(im, 0, 0, im.Width, im.Height);
+                return b;
+            }
+        }
+
+        // ------------------------------------------------------------------ photos (turned the right way)
+        static Bitmap Photo(Stream s, int size)
+        {
+            if (s.Length > 400L * 1024 * 1024) return null;
+            using (var ms = new MemoryStream(ReadAll(s)))
+            using (var im = Image.FromStream(ms, false, false))
+            {
+                RotateFlipType turn = RotateFlipType.RotateNoneFlipNone;
+                try
+                {
+                    foreach (int id in im.PropertyIdList)
+                    {
+                        if (id != 0x0112) continue;
+                        switch (BitConverter.ToUInt16(im.GetPropertyItem(id).Value, 0))
+                        {
+                            case 2: turn = RotateFlipType.RotateNoneFlipX; break;
+                            case 3: turn = RotateFlipType.Rotate180FlipNone; break;
+                            case 4: turn = RotateFlipType.Rotate180FlipX; break;
+                            case 5: turn = RotateFlipType.Rotate90FlipX; break;
+                            case 6: turn = RotateFlipType.Rotate90FlipNone; break;
+                            case 7: turn = RotateFlipType.Rotate270FlipX; break;
+                            case 8: turn = RotateFlipType.Rotate270FlipNone; break;
+                        }
+                    }
+                }
+                catch { }
+                // make it small right away (a 6000 px photo does not need to stay big)
+                int w = im.Width, h = im.Height;
+                double k = Math.Min(1.0, (size * 2.0) / Math.Max(w, h));
+                int nw = Math.Max(1, (int)Math.Round(w * k)), nh = Math.Max(1, (int)Math.Round(h * k));
+                var b = new Bitmap(nw, nh, PixelFormat.Format32bppArgb);
+                using (var g = Graphics.FromImage(b))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.DrawImage(im, new Rectangle(0, 0, nw, nh), 0, 0, w, h, GraphicsUnit.Pixel);
+                }
+                if (turn != RotateFlipType.RotateNoneFlipNone) b.RotateFlip(turn);
                 return b;
             }
         }

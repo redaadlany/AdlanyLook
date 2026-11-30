@@ -4,6 +4,10 @@ taskkill /im AdlanysLook.exe /f >nul 2>&1
 set "BADGES=%~dp0badges.ps1"
 if not exist "%BADGES%" set "BADGES=%LOCALAPPDATA%\Programs\AdlanysLook\badges.ps1"
 if exist "%BADGES%" powershell -NoProfile -ExecutionPolicy Bypass -File "%BADGES%" -Uninstall
+for %%e in (.jpg .jpeg .jfif .jpe .png .gif .bmp .dib .tif .tiff) do (
+  reg delete "HKCU\Software\Classes\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /f >nul 2>&1
+  reg delete "HKCU\Software\Classes\SystemFileAssociations\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /f >nul 2>&1
+)
 for %%e in (.ai .psd .psb .pdf .indd .eps .svg .svgz .tga) do reg delete "HKCU\Software\Classes\SystemFileAssociations\%%e\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" /f >nul 2>&1
 reg delete "HKCU\Software\Classes\CLSID\{80ec6ee3-8fbe-4745-9de8-5af9994f56ac}" /f >nul 2>&1
 taskkill /im dllhost.exe /f >nul 2>&1
